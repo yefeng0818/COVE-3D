@@ -1,0 +1,89 @@
+project:
+  name: cove3d
+  seed: 20261126
+
+domain:
+  region: "ACC eddy hotspot south of Tasmania"
+  lon_range_deg: [148.0, 158.0]
+  lat_range_deg: [-57.5, -53.0]
+  interior_box_lon_deg: [148.9, 157.2]
+  interior_box_lat_deg: [-56.8, -53.6]
+
+paths:
+  work_dir: outputs
+  normalization: configs/normalization.json
+  oi_params: configs/oi_params.json
+  checkpoint: weights/cove3d.pt
+  # Local dataset paths (download raw datasets from official repositories; see README)
+  llc_eta_lp48: data/llc4320/eta_lp48h.h5
+  llc_manifest: data/llc4320/manifest.json
+  swot_pass_dir: data/swot_l3_v3/passes
+  swot_mdt: data/swot_l3_v3/l3_mdt.npz
+  osse_mean_ssh: data/llc4320/train_surface_mean.h5
+  glider_dir: data/focus_sg681
+
+features:
+  names:
+    - ug_m_s
+    - vg_m_s
+    - ssh_hp150_m
+    - zeta_g_over_f
+    - strain_g_over_abs_f
+    - pressure_curvature
+    - coriolis_over_1e-4
+  in_channels: 7
+  norm_channels: 6         # channels 0..5 z-scored; channel 6 (f / 1e-4 s^-1) kept physical
+  hp_fwhm_km: 150.0
+  edge_mask_width: 2
+
+model:
+  in_channels: 7
+  base_channels: 48        # 4 stages: [48, 96, 192, 384]
+  blocks: [2, 2, 4, 2]
+  basis_rank: 16           # learnable vertical basis functions (K = 16)
+  drop_path_rate: 0.05
+  noise_dims: [24, 16, 12, 0]  # Gated FiLM at bottleneck + 2 deep decoder stages
+  spread_head: true
+
+loss:
+  uv_weight: 1.0
+  w_weight: 0.60
+  multiscale_weight: 0.25  # 2x2 and 4x4 average-pooled Fair CRPS
+  grad_es_weight: 0.30     # horizontal-gradient vector Energy Score
+  shear_weight: 0.35       # vertical-shear Fair CRPS across 6 intervals (50-500 m)
+  continuity_weight: 0.02  # normalized by 1e-6 s^-1 -> lambda_cont = 2e4 s
+
+training:
+  # Trained on 52 complete 48-h low-pass LLC4320 SSH maps (every 4 days, 2011-12-05 to 2012-06-26)
+  epochs: 100
+  batch_size: 4
+  crop_size: 128
+  crop_halo: 8
+  crops_per_sample: 12
+  train_members: 6
+  val_members: 16
+  val_every: 2
+  select_on: oi            # validate on gridded simulated SWOT OI maps (10 dates, 2012-07-20 to 2012-08-25)
+  learning_rate: 3.0e-4
+  weight_decay: 0.01
+  grad_clip_norm: 1.0
+  mixed_precision: true
+
+inference:
+  members: 32
+  member_chunk: 4
+  seed: 20261216
+
+esqg:
+  n0_over_abs_f0: 20.97    # LLC4320 hydrographic N0 / |f0| ~= 21
+  effective_prandtl_ratio: 1.0
+  minimum_wavelength_km: 20.0
+  maximum_wavelength_km: null
+  taper_fraction: 0.12
+
+glider_validation:
+  pair_min_km: 12.0
+  pair_max_km: 40.0
+  pair_max_hours: 60.0     # 2.5 days
+  depth_grid_m: [15.0, 950.0, 5.0]
+  reference_depth_m: 900.0

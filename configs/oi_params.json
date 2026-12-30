@@ -1,0 +1,52 @@
+{
+  "description": "Multiscale optimal interpolation covariance parameters.",
+  "covariance_model": "C_j(r, tau) = sigma_j^2 * exp(-r^2 / (2 * L_j^2) - (|tau| / T_j)^p_j)",
+  "step1_background": {
+    "components": [
+      {
+        "name": "background_mesoscale_j1",
+        "var_m2": 0.04378625060484221,
+        "L_km": 62.3563551488857,
+        "T_days": 8.098694860289367,
+        "p": 1.519853784391574
+      },
+      {
+        "name": "background_largescale_j2",
+        "var_m2": 0.008671267803570535,
+        "L_km": 2993.161857852695,
+        "T_days": 2.1134427732247096,
+        "p": 1.6893268626303057
+      }
+    ],
+    "window_days": 10.0,
+    "bin_lon_deg": 0.25,
+    "bin_lat_deg": 0.15,
+    "obs_error_var_m2": 0.001,
+    "pass_bias_var_m2": 0.0001,
+    "fit_range": {
+      "r_max_km": 200.0,
+      "lag_max_days": 15.0
+    }
+  },
+  "step2_finescale": {
+    "components": [
+      {
+        "name": "finescale_correction",
+        "var_m2": 0.0015607102733925832,
+        "L_km": 22.390857279577304,
+        "T_days": 1.5797773120534362,
+        "p": 2.0
+      }
+    ],
+    "window_days": 3.0,
+    "bin_lon_deg": 0.09375,
+    "bin_lat_deg": 0.054,
+    "obs_error_var_m2": 2.5e-05,
+    "noise_per_superobs": true,
+    "tile_px": 48,
+    "overlap_px": 16,
+    "halo_factor": 3.5,
+    "max_obs": 6000,
+    "osse_pixel_noise_std_m": 0.009655411486846512
+  }
+}

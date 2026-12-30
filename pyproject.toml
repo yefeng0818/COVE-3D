@@ -1,0 +1,23 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "cove-3d"
+version = "1.0.0"
+description = "Physics-informed probabilistic reconstruction of three-dimensional ocean currents from SWOT altimetry"
+readme = "README.md"
+license = {text = "MIT"}
+requires-python = ">=3.10"
+dependencies = [
+    "numpy>=1.24",
+    "scipy>=1.10",
+    "torch>=2.1",
+    "h5py>=3.9",
+    "PyYAML>=6.0",
+    "netCDF4>=1.6",
+    "gsw>=3.6",
+]
+
+[tool.setuptools.packages.find]
+where = ["src"]
